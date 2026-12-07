@@ -76,12 +76,12 @@ function projectFiles(name: string, cliVersion: string): Record<string, string> 
         },
         dependencies: {
           '@hono/node-server': '^2.1.1',
-          'better-sqlite3': '^12.4.1',
+          'better-sqlite3': '^12.11.1',
           dotenv: '^16.4.5',
           hono: '^4.13.5',
           'vue': '^3.5.42',
           'vue-router': '^5.3.1',
-          zod: '^4.4.3',
+          zod: '^4.6.7',
         },
         devDependencies: {
           '@nara-web/cli': cliVersion,
