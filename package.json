@@ -37,7 +37,7 @@
     "test:coverage": "vitest run --coverage",
     "lint": "tsc --noEmit",
     "check:frontend": "vue-tsc --noEmit -p tsconfig.frontend.json",
-    "architecture:doctor": "npx ts-node -r tsconfig-paths/register src/cli/index.ts doctor",
+    "architecture:doctor": "ts-node -r tsconfig-paths/register src/cli/index.ts doctor",
     "check": "npm run lint && npm run check:frontend && npm test && npm run architecture:doctor"
   },
   "author": "MasRama",
