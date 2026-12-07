@@ -1,10 +1,16 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import pino from 'pino';
 import { env, LOGGING } from '../config';
 
 type LogData = Record<string, unknown>;
 type LogError = Error | LogData;
+
+// pino finds a transport named by package from the file that called it, and
+// under Vite's module runner that file has no name (pino 10.4 fails to start
+// there). Naming the transport by path leaves nothing to find.
+const resolveTransport = createRequire(path.join(process.cwd(), 'package.json')).resolve;
 
 const logsDirectory = path.join(process.cwd(), 'logs');
 if (!fs.existsSync(logsDirectory)) {
@@ -19,7 +25,7 @@ const transport = pino.transport({
   targets: [
     prettyConsole
       ? {
-          target: 'pino-pretty',
+          target: resolveTransport('pino-pretty'),
           level: env.LOG_LEVEL,
           options: {
             colorize: true,
@@ -34,7 +40,7 @@ const transport = pino.transport({
           options: { destination: 1 },
         },
     {
-      target: 'pino-roll',
+      target: resolveTransport('pino-roll'),
       level: env.LOG_LEVEL,
       options: {
         file: path.join(logsDirectory, 'app.log'),
@@ -46,7 +52,7 @@ const transport = pino.transport({
       },
     },
     {
-      target: 'pino-roll',
+      target: resolveTransport('pino-roll'),
       level: 'error',
       options: {
         file: path.join(logsDirectory, 'error.log'),
