@@ -136,6 +136,26 @@ export function getRolePermissions(roleId: string): Permission[] {
     .all(roleId) as Permission[];
 }
 
+export function getPermissionsForRoles(roleIds: string[]): Map<string, Permission[]> {
+  const uniqueIds = [...new Set(roleIds)];
+  const permissions = new Map<string, Permission[]>(uniqueIds.map((roleId) => [roleId, []]));
+  if (uniqueIds.length === 0) return permissions;
+  const placeholders = uniqueIds.map(() => '?').join(', ');
+  const rows = getDatabase()
+    .prepare(
+      `SELECT rp.role_id, p.*
+       FROM permissions p
+       INNER JOIN role_permissions rp ON p.id = rp.permission_id
+       WHERE rp.role_id IN (${placeholders})
+       ORDER BY p.resource ASC, p.action ASC`,
+    )
+    .all(...uniqueIds) as Array<Permission & { role_id: string }>;
+  for (const { role_id: roleId, ...permission } of rows) {
+    permissions.get(roleId)?.push(permission);
+  }
+  return permissions;
+}
+
 export function getUserRoles(userId: string): Role[] {
   return getDatabase()
     .prepare(
@@ -146,6 +166,26 @@ export function getUserRoles(userId: string): Role[] {
        ORDER BY r.created_at ASC`,
     )
     .all(userId) as Role[];
+}
+
+export function getUserRolesForUsers(userIds: string[]): Map<string, Role[]> {
+  const uniqueIds = [...new Set(userIds)];
+  const roles = new Map<string, Role[]>(uniqueIds.map((userId) => [userId, []]));
+  if (uniqueIds.length === 0) return roles;
+  const placeholders = uniqueIds.map(() => '?').join(', ');
+  const rows = getDatabase()
+    .prepare(
+      `SELECT ur.user_id, r.*
+       FROM roles r
+       INNER JOIN user_roles ur ON r.id = ur.role_id
+       WHERE ur.user_id IN (${placeholders})
+       ORDER BY r.created_at ASC`,
+    )
+    .all(...uniqueIds) as Array<Role & { user_id: string }>;
+  for (const { user_id: userId, ...role } of rows) {
+    roles.get(userId)?.push(role);
+  }
+  return roles;
 }
 
 export function getUserPermissions(userId: string): Permission[] {

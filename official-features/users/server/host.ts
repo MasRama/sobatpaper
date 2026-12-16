@@ -91,6 +91,8 @@ export interface UsersAuthorizationHost {
 
   /** Role slugs currently assigned to a user. */
   rolesForUser(userId: string): string[];
+  /** Batched lookup of role slugs for a page of accounts; falls back to `rolesForUser` when omitted. */
+  rolesForUsers?(userIds: string[]): Map<string, string[]>;
 
   /** Minimal identity rows holding a role, for last-admin protection. */
   usersWithRole(roleId: string): Array<{ id: string }>;

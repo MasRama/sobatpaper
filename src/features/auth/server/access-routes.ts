@@ -14,6 +14,7 @@ import {
   findAllPermissions,
   findAllRoles,
   findRoleById,
+  getPermissionsForRoles,
   getRolePermissions,
   getUserCountsForRoles,
   hasPermission,
@@ -99,14 +100,16 @@ const listRolesHandler = (context: Context) => {
   if (!isAdmin(user.id) && !hasPermission(user.id, 'roles.view')) return forbidden(context);
 
   const roles = findAllRoles();
-  const counts = getUserCountsForRoles(roles.map((role) => role.id));
+  const roleIds = roles.map((role) => role.id);
+  const counts = getUserCountsForRoles(roleIds);
+  const permissions = getPermissionsForRoles(roleIds);
   return context.json({
     success: true as const,
     message: 'OK',
     data: {
       roles: roles.map((role) => ({
         ...role,
-        permissions: getRolePermissions(role.id).map((permission) => permission.slug),
+        permissions: (permissions.get(role.id) ?? []).map((permission) => permission.slug),
         userCount: counts.get(role.id) ?? 0,
       })),
     },

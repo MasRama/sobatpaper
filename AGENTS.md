@@ -76,7 +76,8 @@ Narrow first, full gate before handoff:
 npx vitest run <affected-file-or-dir>
 npm run lint                 # server typecheck
 npm run check:frontend       # Vue typecheck
-npm test                     # full Vitest suite
+npm test                     # Vitest suite (node + jsdom, in parallel)
+npm run test:heavy           # database lifecycle, bootstrap and transition runs
 npm run architecture:doctor  # nara doctor, human-readable
 npm run check                # all of the above combined
 npm run build                # production client + server

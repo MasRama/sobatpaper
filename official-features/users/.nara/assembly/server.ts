@@ -6,6 +6,7 @@ import {
   findAllRoles,
   getCurrentUser,
   getUserRoles,
+  getUserRolesForUsers,
   getUsersWithRole,
   hashPassword,
   hasPermission,
@@ -61,6 +62,11 @@ export const usersServerHost: UsersServerHost = {
   availableRoles: () => findAllRoles().map((role) => ({ id: role.id, slug: role.slug })),
 
   rolesForUser: (userId) => getUserRoles(userId).map((role) => role.slug),
+
+  rolesForUsers: (userIds) => {
+    const byUser = getUserRolesForUsers(userIds);
+    return new Map([...byUser.entries()].map(([userId, roles]) => [userId, roles.map((role) => role.slug)]));
+  },
 
   usersWithRole: (roleId) => getUsersWithRole(roleId).map((user) => ({ id: user.id })),
 };
