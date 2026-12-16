@@ -24,5 +24,5 @@ describe('Vue frontend production build', () => {
       : new TextDecoder().decode(stylesheet.source);
     expect(css).toContain('.space-y-5');
     expect(css).toContain('.pr-24');
-  });
+  }, 30_000); // A real Vite build can exceed the 5s default while the suite runs in parallel.
 });
