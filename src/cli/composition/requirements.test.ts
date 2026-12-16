@@ -481,6 +481,7 @@ describe('requirements metadata separation', () => {
         'export const findAllRoles = (): Array<{ id: string; slug: string }> => [];',
         'export const getCurrentUser = (): undefined => undefined;',
         'export const getUserRoles = (): Array<{ slug: string }> => [];',
+        'export const getUserRolesForUsers = (): Map<string, Array<{ slug: string }>> => new Map();',
         'export const getUsersWithRole = (): Array<{ id: string }> => [];',
         'export const hashPassword = async (password: string): Promise<string> => password;',
         'export const hasPermission = (): boolean => false;',

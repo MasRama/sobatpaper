@@ -57,6 +57,7 @@ export {
   getUserCountsForRoles,
   getUserPermissions,
   getUserRoles,
+  getUserRolesForUsers,
   getUsersWithRole,
   hasPermission,
   hasRole,

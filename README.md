@@ -218,6 +218,7 @@ Make a focused change, then run the checks that defend it:
 npm run lint                 # TypeScript typecheck
 npm run check:frontend       # Vue-aware frontend typecheck
 npm test                     # Vitest suite
+npm run test:heavy           # Database lifecycle and process-spawning tests
 npm run architecture:doctor # Human-readable architecture report
 npm run check                # All repository checks above
 npm run build                # Production client and server build

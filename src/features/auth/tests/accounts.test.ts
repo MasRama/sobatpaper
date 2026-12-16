@@ -11,7 +11,13 @@ import {
   updateAccount,
   updateAccountWithRoles,
 } from '../server/accounts';
-import { createRole } from '../server/access';
+import {
+  createRole,
+  createRoleWithPermissions,
+  findAllPermissions,
+  getPermissionsForRoles,
+  getUserRolesForUsers,
+} from '../server/access';
 import { startSession } from '../server/service';
 
 function uniqueEmail(): string {
@@ -41,6 +47,53 @@ describe('auth account directory', () => {
     expect(clamped.data).toHaveLength(2);
   });
 
+
+  it('indexes role-driven lookups', () => {
+    const database = getDatabase();
+    const explain = (sql: string, ...args: unknown[]) =>
+      (database.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...args) as Array<{ detail: string }>)
+        .map((step) => step.detail)
+        .join(' | ');
+
+    expect(explain('SELECT role_id, COUNT(*) FROM user_roles WHERE role_id IN (?, ?) GROUP BY role_id', 'a', 'b')).toContain(
+      'idx_user_roles_role_id',
+    );
+  });
+
+  it('batches role and permission lookups without dropping empty entries', () => {
+    const permissions = findAllPermissions();
+    expect(permissions.length).toBeGreaterThan(0);
+    const firstRole = createRoleWithPermissions(
+      { id: randomUUID(), name: `Batch A ${randomUUID()}`, slug: `batch-a-${randomUUID()}`, description: null },
+      [permissions[0]!.id],
+    );
+    const emptyRole = createRole({
+      id: randomUUID(),
+      name: `Batch B ${randomUUID()}`,
+      slug: `batch-b-${randomUUID()}`,
+      description: null,
+    });
+    const withRole = createAccountWithRoles(
+      { id: randomUUID(), name: 'With Role', email: uniqueEmail(), passwordHash: 'hash' },
+      [firstRole.id],
+    );
+    const withoutRole = createAccount({
+      id: randomUUID(),
+      name: 'Without Role',
+      email: uniqueEmail(),
+      passwordHash: 'hash',
+    });
+
+    expect(getUserRolesForUsers([]).size).toBe(0);
+    const rolesByUser = getUserRolesForUsers([withRole.id, withoutRole.id, withRole.id]);
+    expect(rolesByUser.get(withRole.id)?.map((role) => role.id)).toEqual([firstRole.id]);
+    expect(rolesByUser.get(withoutRole.id)).toEqual([]);
+
+    expect(getPermissionsForRoles([]).size).toBe(0);
+    const permissionsByRole = getPermissionsForRoles([firstRole.id, emptyRole.id, firstRole.id]);
+    expect(permissionsByRole.get(firstRole.id)?.map((permission) => permission.id)).toEqual([permissions[0]!.id]);
+    expect(permissionsByRole.get(emptyRole.id)).toEqual([]);
+  });
 
   it('treats SQL LIKE wildcards literally and bounds extreme pages', () => {
     const marker = randomUUID().slice(0, 8);
